@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کافه رستوران زمرد</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06100d;--fg:#f3eee2;--glass:rgba(255,255,255,.07);--line:rgba(230,205,150,.28);--gold:#d9b978;--h:30}
+.light{--bg:#f4f1e8;--fg:#12241d;--glass:rgba(255,255,255,.55);--line:rgba(20,70,50,.22);--gold:#8a6a22}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Vazirmatn,Tahoma,sans-serif}
+body{background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden;transition:background .6s}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--glass);border:1px solid var(--line);border-radius:40px;padding:9px 18px;backdrop-filter:blur(14px);position:relative;overflow:hidden;transition:transform .35s,box-shadow .35s,letter-spacing .35s}
+button:after{content:"";position:absolute;inset:-60% auto -60% -40%;width:25%;background:linear-gradient(90deg,transparent,#fff6,transparent);transform:rotate(20deg);transition:left .7s}
+button:hover:after{left:130%}
+button:hover{transform:translateY(-3px);box-shadow:0 12px 30px -12px var(--gold)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 4vw;gap:8px;position:relative;z-index:5}
+h1{color:var(--gold);font-size:1.4rem}
+nav{display:flex;gap:6px}
+.screen{display:none}.screen.on{display:block;animation:in .7s}
+@keyframes in{from{opacity:0;clip-path:circle(0 at 50% 40%)}to{opacity:1;clip-path:circle(150% at 50% 40%)}}
+#home{position:relative;height:calc(100vh - 80px);min-height:480px;overflow:hidden;direction:ltr}
+#wheel{position:absolute;width:min(92vw,540px);aspect-ratio:1;border-radius:50%;left:calc(min(92vw,540px)/-2);top:50%;translate:0 -50%;background:radial-gradient(#000 55%,#0d241b);touch-action:none;cursor:grab;box-shadow:0 0 60px #0009}
+#teeth{position:absolute;inset:-14px;border-radius:50%;background:repeating-conic-gradient(var(--gold) 0 4deg,transparent 4deg 10deg);mask:radial-gradient(closest-side,transparent 94%,#000 94.5%)}
+.slot{position:absolute;width:22%;aspect-ratio:1;left:39%;top:39%;border-radius:50%;border:2px solid var(--line);background:#10231c center/cover;transition:scale .4s,border-color .4s}
+.slot.act{scale:1.3;border-color:#e9cc8c;box-shadow:0 0 30px #d9b97888}
+#show{position:absolute;right:3vw;left:min(46vw,300px);top:50%;translate:0 -50%;text-align:center;perspective:900px}
+#show h2{font-size:clamp(1.4rem,5vw,3rem);margin:14px}
+.photo{width:min(100%,340px);aspect-ratio:1;border-radius:46% 54% 42% 58%;background:#8883 center/cover;margin:auto;box-shadow:0 30px 60px -20px #000;transition:transform .2s,border-radius .8s;animation:float 6s ease-in-out infinite}
+.photo:hover{border-radius:24px}
+@keyframes float{50%{translate:0 -14px}}
+.swap{animation:spin .8s}
+@keyframes spin{from{opacity:0;transform:rotateY(-90deg) scale(.6)}}
+#item{text-align:center;padding:0 16px 40px;min-height:100vh;background:radial-gradient(circle at 50% 25%,hsl(var(--h) 60% 45%/.45),transparent 65%);touch-action:pan-y}
+#item .photo{width:min(78vw,330px);border:3px solid hsl(var(--h) 65% 60%)}
+#item h2{font-size:2rem;margin-top:14px}
+.price{font-size:1.5rem;font-weight:800;color:hsl(var(--h) 70% 60%)}
+.light .price{color:hsl(var(--h) 70% 30%)}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.gold{background:linear-gradient(120deg,#8c6d2f,#e9cc8c);color:#14100a;font-weight:800}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(18px);padding:16px;max-width:520px;margin:12px auto;line-height:2}
+dialog{margin:auto;width:min(94vw,520px);max-height:90vh;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:26px;padding:18px;line-height:2}
+dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+input,select{width:100%;padding:9px;margin:5px 0;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+input[type=checkbox]{width:auto}
+#intro{position:fixed;inset:0;z-index:20;background:#04100c;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body>*:not(dialog){display:none}dialog button{display:none}}
+</style>
+</head>
+<body>
+<canvas id="intro"></canvas>
+<header><h1 id="brand"></h1><nav>
+<button id="back" onclick="go('home')" hidden></button><button id="lang"></button><button id="mode">◐</button><button id="cartBtn" class="gold"></button>
+</nav></header>
+<main id="home" class="screen on">
+<div id="wheel"><div id="teeth"></div></div>
+<section id="show"><div class="photo" id="catPhoto"></div><h2 id="catName"></h2><button class="gold" id="all"></button><p id="hint"></p></section>
+</main>
+<main id="item" class="screen"></main>
+<dialog id="dlg"></dialog>
+<script>
+const G={c:['قهوه','coffee'],m:['شیر','milk'],k:['خامه','cream'],s:['شکر','sugar'],h:['شکلات','chocolate'],i:['یخ','ice'],w:['آب','water'],l:['لیمو','lemon'],n:['نعنا','mint'],f:['میوه تازه','fresh fruit'],t:['چای','tea'],o:['پرتقال','orange'],a:['آرد','flour'],e:['تخم‌مرغ','egg'],z:['پنیر','cheese'],g:['گوشت','beef'],v:['سبزیجات','vegetables'],q:['مرغ','chicken'],r:['برنج','rice'],p:['سیب‌زمینی','potato'],b:['کره','butter'],d:['بادام','almond'],u:['پسته','pistachio'],y:['ماست','yogurt']};
+// نام فارسی | English | مقاله ویکی‌پدیا برای عکس | قیمت (هزار تومان) | دقیقه | مواد | رنگ
+const C=[
+['قهوه گرم','Hot coffee',`اسپرسو|Espresso|Espresso|85|4|cw|25
+کاپوچینو|Cappuccino|Cappuccino|125|6|cm|32
+لاته|Latte|Latte|135|6|cm|38
+موکا|Mocha|Caffè mocha|150|7|cmh|15
+ماکیاتو|Macchiato|Latte macchiato|120|6|cm|28
+فلت وایت|Flat white|Flat white|140|6|cm|42
+آمریکانو|Americano|Caffè Americano|95|4|cw|18
+قهوه ترک|Turkish coffee|Turkish coffee|90|10|cws|8
+آفوگاتو|Affogato|Affogato|165|5|ckm|45
+آیریش|Irish coffee|Irish coffee|160|8|cks|22`],
+['نوشیدنی سرد','Cold drinks',`آیس کافی|Iced coffee|Iced coffee|130|5|ci|28
+لیموناد|Lemonade|Lemonade|110|5|lswi|52
+موهیتو|Virgin mojito|Mojito|140|7|lnswi|110
+اسموتی|Smoothie|Smoothie|170|7|fyi|335
+میلک‌شیک|Milkshake|Milkshake|175|7|mkfi|345
+آیس تی|Iced tea|Iced tea|100|4|tli|20
+آب پرتقال|Orange juice|Orange juice|130|5|o|35
+فراپه|Frappé|Frappé coffee|145|6|cmsi|30
+بابل تی|Bubble tea|Bubble tea|180|9|tmsi|290
+لیمو نعنا|Limonana|Limonana|120|6|lnsi|90`],
+['غذا','Kitchen',`پیتزا|Pizza|Pizza|390|22|azv|12
+برگر|Burger|Hamburger|360|18|gavz|30
+لازانیا|Lasagne|Lasagne|380|25|agzk|18
+سالاد سزار|Caesar salad|Caesar salad|290|10|qvz|100
+کلاب ساندویچ|Club sandwich|Club sandwich|310|14|aqve|48
+ریزوتو|Risotto|Risotto|340|20|rzb|55
+استیک|Steak|Steak|690|28|gbv|0
+املت|Omelette|Omelette|180|12|eb|50
+کاربونارا|Carbonara|Carbonara|350|18|aez|42
+سیب‌زمینی سرخ‌کرده|French fries|French fries|160|10|p|45`],
+['دسر','Desserts',`تیرامیسو|Tiramisu|Tiramisu|220|4|czke|25
+چیزکیک|Cheesecake|Cheesecake|210|4|zsea|45
+براونی|Brownie|Chocolate brownie|180|5|hbea|16
+کروسان|Croissant|Croissant|150|5|abm|38
+کرم بروله|Crème brûlée|Crème brûlée|230|8|kes|40
+وافل|Waffle|Waffle|200|12|aemf|36
+پنکیک|Pancake|Pancake|190|12|aemf|32
+ماکارون|Macaron|Macaron|170|3|des|320
+باقلوا|Baklava|Baklava|160|3|ausb|75
+کیک شکلاتی|Chocolate cake|Chocolate cake|195|4|haeb|10`]
+].map(c=>({n:c,items:c[2].split('\n').map(r=>{const[fa,en,wiki,price,min,ing,hue]=r.split('|');return{n:[fa,en],wiki,price:+price,min:+min,ing,hue}})}));
+const T={brand:['زمرد','Zomorrod'],all:['مشاهده همه محصولات','View all products'],hint:['چرخ را با دست بچرخان','Drag the wheel'],back:['دسته‌ها','Categories'],cart:['سبد','Cart'],add:['افزودن به خرید','Add to order'],det:['جزئیات و مواد','Details and ingredients'],toman:['هزار تومان','thousand toman'],min:['دقیقه','minutes'],prep:['زمان آماده‌سازی','Prep time'],ready:['اگر الان سفارش دهی، آماده در ساعت','Order now, ready at'],swipe:['برای محصول بعدی به چپ یا راست بکش','Swipe left or right'],empty:['سبد خالی است. یک محصول اضافه کن.','Your cart is empty. Add something.'],type:['نحوه تحویل','Service'],dine:['سرو در کافه','Dine in'],take:['بیرون‌بر','Takeaway'],post:['ارسال با پیک','Courier'],pack:['بسته‌بندی ویژه (۳۰)','Gift packaging (30)'],online:['پرداخت آنلاین (نمایشی)','Pay online (demo)'],cash:['پرداخت حضوری','Pay in person'],addr:['آدرس','Address'],phone:['شماره تماس','Phone'],inv:['دریافت فاکتور','Get invoice'],total:['جمع کل','Total'],print:['چاپ یا ذخیره PDF','Print or save PDF'],close:['بستن','Close'],need:['برای ارسال با پیک، آدرس و شماره تماس را بنویس.','Enter address and phone for courier.'],fee:['هزینه پیک','Courier fee'],pic:['منبع عکس','Photo source'],added:['اضافه شد ✓','Added ✓']};
+let L=0,cat=0,idx=0,rot=0,cart=new Map(),order={type:'dine',pay:'cash',pack:false,addr:'',phone:''};
+const $=s=>document.querySelector(s),t=k=>T[k][L],num=x=>x.toLocaleString(L?'en-US':'fa-IR'),bg=u=>u?`url("${u}")`:'';
+const all=C.flatMap(c=>c.items);all.forEach((p,i)=>p.imageIndex=i);
+// عکس‌های واقعی و غیرتکراری: ابتدا تصویر مقاله ویکی‌پدیا؛
+// اگر تصویر تکراری/ناموجود بود، عکس مرتبط و مستقل از Flickr دریافت می‌شود.
+async function photos(){
+  const used=new Set();
+  const fallback=(p,i)=>`https://loremflickr.com/900/900/${encodeURIComponent(p.wiki+',food') }?lock=${i+731}`;
+  for(let i=0;i<all.length;i+=20){
+    const part=all.slice(i,i+20);
+    try{
+      const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=900&pilimit=50&titles='+encodeURIComponent(part.map(p=>p.wiki).join('|'));
+      const d=(await(await fetch(url)).json()).query;
+      const alias=x=>{for(const m of[d.normalized,d.redirects])x=(m||[]).find(r=>r.from===x)?.to||x;return x};
+      part.forEach((p,j)=>{
+        const candidate=Object.values(d.pages).find(g=>g.title===alias(p.wiki))?.thumbnail?.source;
+        if(candidate&&!used.has(candidate)){p.img=candidate;used.add(candidate)}
+        else p.img=fallback(p,i+j);
+      });
+    }catch(e){part.forEach((p,j)=>p.img=fallback(p,i+j))}
+    render();
+  }
+  // اگر مرورگر نتوانست منبع اول را بارگذاری کند، تصویر جایگزین اختصاصی همان محصول را نشان بده.
+  document.querySelectorAll('.photo').forEach(el=>{
+    const itemIndex=Number(el.dataset.itemIndex);
+    if(Number.isInteger(itemIndex)&&all[itemIndex]){
+      const p=all[itemIndex];
+      const test=new Image();
+      test.onerror=()=>{p.img=fallback(p,itemIndex);render()};
+      test.src=p.img;
+    }
+  });
+}
+const slots=[...Array(8)].map(()=>{const s=document.createElement('div');s.className='slot';$('#wheel').append(s);return s});
+let shown=-1;
+function turn(){const r=$('#wheel').offsetWidth*.37;slots.forEach((s,i)=>{const a=(i*45+rot)*Math.PI/180;s.style.transform=`translate(${Math.cos(a)*r*4.55/1}%,0)`;s.style.transform=`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`});
+$('#teeth').style.rotate=rot+'deg';const k=((Math.round(-rot/45)%8)+8)%8;slots.forEach((s,i)=>s.classList.toggle('act',i===k));cat=k%4;
+if(cat!==shown){shown=cat;const p=$('#catPhoto');p.classList.remove('swap');p.offsetWidth;p.classList.add('swap');label()}}
+function label(){$('#catPhoto').style.backgroundImage=bg(C[cat].items[0].img);$('#catName').textContent=C[cat].n[L]}
+let drag=null;const w=$('#wheel');
+const ang=e=>{const b=w.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI};
+w.onpointerdown=e=>{drag=ang(e);w.setPointerCapture(e.pointerId)};
+w.onpointermove=e=>{if(drag===null)return;const a=ang(e);rot+=((a-drag+540)%360)-180;drag=a;turn()};
+function snap(to){const from=rot,s=performance.now();(function f(now){const p=Math.max(0,Math.min(1,(now-s)/450));rot=from+(to-from)*(1-(1-p)**3);turn();if(p<1)requestAnimationFrame(f)})(s)}
+w.onpointerup=w.onpointercancel=()=>{drag=null;snap(Math.round(rot/45)*45)};
+w.onwheel=e=>{e.preventDefault();snap((Math.round(rot/45)+Math.sign(e.deltaY))*45)};
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#back').hidden=id==='home';if(id==='home')turn()}
+$('#all').onclick=()=>{idx=0;go('item');item()};
+function item(){const p=C[cat].items[idx],d=new Date(Date.now()+p.min*6e4);const el=$('#item');el.style.setProperty('--h',p.hue);
+el.innerHTML=`<div class="photo swap" data-item-index="${p.imageIndex}" style="background-image:${bg(p.img).replace(/"/g,"'")}"></div><h2>${p.n[L]}</h2><p class="price">${num(p.price)} ${t('toman')}</p>
+<div class="bar"><button class="gold" id="add">${t('add')}</button><button id="more">${t('det')}</button></div>
+<div class="glass">${t('prep')}: ${num(p.min)} ${t('min')}<br>${t('ready')} ${d.toLocaleTimeString(L?'en-GB':'fa-IR',{hour:'2-digit',minute:'2-digit'})}</div>
+<div class="bar"><button id="prev">${L?'‹':'›'}</button><span>${num(idx+1)} / ${num(10)}</span><button id="next">${L?'›':'‹'}</button></div><small>${t('swipe')}</small>`;
+$('#add').onclick=e=>{cart.set(p,(cart.get(p)||0)+1);e.target.textContent=t('added');count()};
+$('#more').onclick=()=>open(`<h3>${p.n[L]}</h3><p>${[...p.ing].map(k=>G[k][L]).join(L?', ':'، ')}</p><a style="color:var(--gold)" target="_blank" href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.wiki)}">${t('pic')}</a>`);
+$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1)}
+function step(n){idx=(idx+n+10)%10;item()}
+let x0=null;$('#item').onpointerdown=e=>x0=e.clientX;
+$('#item').onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>60)step(e.clientX<x0?1:-1);x0=null};
+document.addEventListener('pointermove',e=>{const p=e.target.closest('.photo');document.querySelectorAll('.photo').forEach(q=>{if(q!==p)q.style.transform=''});if(!p)return;const b=p.getBoundingClientRect();p.style.transform=`rotateY(${(e.clientX-b.left-b.width/2)/12}deg) rotateX(${-(e.clientY-b.top-b.height/2)/12}deg) scale(1.04)`});
+const dlg=$('#dlg');
+function open(html){dlg.innerHTML=html+`<div class="bar"><button onclick="dlg.close()">${t('close')}</button></div>`;if(!dlg.open)dlg.showModal()}
+function count(){$('#cartBtn').textContent=`${t('cart')} ${num([...cart.values()].reduce((a,b)=>a+b,0))}`}
+const extra=()=>(order.pack?30:0)+(order.type==='post'?60:0);
+const sum=()=>[...cart].reduce((a,[p,q])=>a+p.price*q,extra());
+function showCart(){if(!cart.size)return open(`<p>${t('empty')}</p>`);
+const opt=(k,v)=>`<option value="${v}" ${order[k]===v?'selected':''}>${t(v)}</option>`;
+open(`${[...cart].map(([p,q],i)=>`<div class="row"><span>${p.n[L]}</span><span><button data-i="${i}" data-d="-1">−</button> ${num(q)} <button data-i="${i}" data-d="1">+</button></span></div>`).join('')}
+<label>${t('type')}<select id="type">${opt('type','dine')+opt('type','take')+opt('type','post')}</select></label>
+<label><input type="checkbox" id="pack" ${order.pack?'checked':''}> ${t('pack')}</label>
+<div ${order.type==='post'?'':'hidden'}><input id="addr" placeholder="${t('addr')}"><input id="phone" type="tel" placeholder="${t('phone')}"><small>${t('fee')}: ${num(60)}</small></div>
+<select id="pay">${opt('pay','cash')+opt('pay','online')}</select>
+<p class="price">${t('total')}: ${num(sum())} ${t('toman')}</p><p id="err"></p><div class="bar"><button class="gold" id="inv">${t('inv')}</button></div>`);
+$('#addr').value=order.addr;$('#phone').value=order.phone;
+dlg.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=[...cart.keys()][b.dataset.i],q=cart.get(p)+ +b.dataset.d;q?cart.set(p,q):cart.delete(p);count();showCart()});
+['type','pay','addr','phone'].forEach(k=>$('#'+k).onchange=e=>{order[k]=e.target.value;if(k==='type')showCart()});
+$('#pack').onchange=e=>{order.pack=e.target.checked;showCart()};
+$('#inv').onclick=invoice}
+function invoice(){order.addr=$('#addr').value.trim();order.phone=$('#phone').value.trim();if(order.type==='post'&&!(order.addr&&order.phone))return $('#err').textContent=t('need');
+open(`<h3>${t('brand')} · ${num(Date.now()%100000)}</h3><small>${new Date().toLocaleString(L?'en-GB':'fa-IR')}</small>
+${[...cart].map(([p,q])=>`<div class="row"><span>${p.n[L]} × ${num(q)}</span><span>${num(p.price*q)}</span></div>`).join('')}
+${extra()?`<div class="row"><span>${[order.pack?t('pack'):'',order.type==='post'?t('fee'):''].filter(Boolean).join(' + ')}</span><span>${num(extra())}</span></div>`:''}
+<p>${t(order.type)} — ${t(order.pay)}</p><p id="to"></p><p class="price">${t('total')}: ${num(sum())} ${t('toman')}</p><div class="bar"><button class="gold" onclick="print()">${t('print')}</button></div>`);
+if(order.type==='post')$('#to').textContent=order.addr+' | '+order.phone}
+$('#cartBtn').onclick=showCart;
+function render(){document.documentElement.lang=L?'en':'fa';document.documentElement.dir=L?'ltr':'rtl';
+$('#brand').textContent=t('brand');$('#all').textContent=t('all');$('#hint').textContent=t('hint');$('#back').textContent=t('back');$('#lang').textContent=L?'فا':'EN';count();label();
+slots.forEach((s,i)=>{s.style.backgroundImage=bg(C[i%4].items[0].img);s.title=C[i%4].n[L]});if($('#item').classList.contains('on'))item()}
+$('#lang').onclick=()=>{L^=1;render()};
+$('#mode').onclick=()=>document.body.classList.toggle('light');
+// خوش‌آمدگویی که به دانه قهوه تبدیل می‌شود
+async function intro(){const c=$('#intro'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return c.remove();
+try{await Promise.race([document.fonts.load('800 40px Vazirmatn','زمرد'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+const text=()=>{x.direction='rtl';x.textAlign='center';x.fillStyle='#e9cc8c';x.font=`800 ${Math.min(W/11,64)}px Vazirmatn,Tahoma`;x.fillText('به کافه رستوران زمرد',W/2,H/2-20);x.fillText('خوش آمدید',W/2,H/2+Math.min(W/8,80)-20)};
+text();const d=x.getImageData(0,0,W,H).data,b=[];
+for(let y=0;y<H;y+=5)for(let i=0;i<W;i+=5)if(d[(y*W+i)*4+3]>128)b.push({x:i,y,vx:(Math.random()-.5)*3,vy:-Math.random()*3,a:Math.random()*6});
+const s=performance.now();(function f(now){const e=now-s;x.clearRect(0,0,W,H);
+if(e<1800)text();else for(const p of b){p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.a+=.04;x.save();x.translate(p.x,p.y);x.rotate(p.a);const k=Math.min(1,(e-1800)/600);
+x.fillStyle='#8a5530';x.beginPath();x.ellipse(0,0,2+3*k,2+2*k,0,0,7);x.fill();x.strokeStyle='#2a1408';x.beginPath();x.moveTo(-4*k,0);x.quadraticCurveTo(0,3*k,4*k,0);x.stroke();x.restore()}
+if(e<4300){c.style.opacity=Math.min(1,(4300-e)/700);requestAnimationFrame(f)}else c.remove()})(s)}
+addEventListener('resize',turn);
+turn();render();photos();intro();
+</script>
+</body>
+</html>
